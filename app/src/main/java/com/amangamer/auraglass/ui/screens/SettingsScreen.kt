@@ -1,12 +1,18 @@
 package com.amangamer.auraglass.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -14,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.amangamer.auraglass.BuildConfig
 import com.amangamer.auraglass.ui.components.GlassCard
 import com.amangamer.auraglass.ui.theme.GlassConfig
+import com.amangamer.auraglass.ui.theme.GlassThemeController
 import com.amangamer.auraglass.ui.theme.LocalGlassConfig
 import com.amangamer.auraglass.updater.AppUpdateInfo
 
@@ -41,13 +48,31 @@ fun SettingsScreen(
         }
         item {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Liquid Glass Look", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Clear Glass", color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
                         Text("Frosted Glass", color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
                     }
                     Slider(value = glassConfig.clarity, onValueChange = onUpdateClarity, colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = cfg.accent, inactiveTrackColor = Color.White.copy(alpha = 0.2f)))
+                    Text("Glass Tint (${GlassThemeController.presets[GlassThemeController.selectedIndex].name})", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassThemeController.presets.forEachIndexed { idx, preset ->
+                            val selected = GlassThemeController.selectedIndex == idx
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(Brush.linearGradient(listOf(preset.accent, preset.secondary)))
+                                    .border(
+                                        width = if (selected) 2.5.dp else 1.dp,
+                                        color = if (selected) Color.White else Color.White.copy(alpha = 0.25f),
+                                        shape = CircleShape
+                                    )
+                                    .clickable { GlassThemeController.selectedIndex = idx }
+                            )
+                        }
+                    }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text("AMOLED Pure Black", color = Color.White, fontSize = 14.sp)
